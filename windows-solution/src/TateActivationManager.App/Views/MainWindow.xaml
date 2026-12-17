@@ -1,0 +1,66 @@
+<Window x:Class="TateActivationManager.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TATE Developer Activation Manager"
+        Width="1280"
+        Height="820"
+        MinWidth="1040"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar Navigation -->
+        <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" Padding="16,20">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="TATE" FontSize="19" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="Developer Activation Manager" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,22" />
+
+                    <Button Content="Dashboard" Style="{StaticResource NavButtonStyle}" Click="OnNavDashboard" Margin="0,0,0,4" />
+                    <Button Content="Generate Activation" Style="{StaticResource NavButtonStyle}" Click="OnNavGenerate" Margin="0,0,0,4" />
+                    <Button Content="Installations" Style="{StaticResource NavButtonStyle}" Click="OnNavInstallations" Margin="0,0,0,4" />
+                    <Button Content="Activation Limits" Style="{StaticResource NavButtonStyle}" Click="OnNavLimits" Margin="0,0,0,4" />
+                    <Button Content="Security &amp; Keys" Style="{StaticResource NavButtonStyle}" Click="OnNavSecurity" Margin="0,0,0,4" />
+                    <Button Content="About &amp; Offline Spec" Style="{StaticResource NavButtonStyle}" Click="OnNavAbout" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+                    <Border Background="#1E293B" CornerRadius="5" Padding="12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Signed In Administrator" FontSize="11" Foreground="#94A3B8" />
+                            <TextBlock x:Name="AdminNameLabel" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,2,0,0" />
+                            <TextBlock Text="Mode: Offline Local SQLite" FontSize="11" Foreground="#CBD5E1" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Button Content="Lock Application" Style="{StaticResource SecondaryButtonStyle}" Click="OnLockClick" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Viewport -->
+        <Grid Grid.Column="1" Background="{StaticResource BgCanvasBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="58" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="24,0">
+                <DockPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="PageTitleBlock" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock x:Name="DbPathIndicator" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                        <Button Content="Issue Activation" Style="{StaticResource PrimaryButtonStyle}" Click="OnNavGenerate" Padding="12,7" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24">
+                <ContentControl x:Name="ContentHost" />
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

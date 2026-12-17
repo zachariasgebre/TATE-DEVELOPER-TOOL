@@ -1,0 +1,111 @@
+<UserControl x:Class="TateActivationManager.App.Views.SecurityKeysView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="920" HorizontalAlignment="Left">
+        <!-- Ed25519 Key Material -->
+        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="Ed25519 Signing Key &amp; DPAPI Protection" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Margin="0,6,0,14" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="20"
+                           Text="The private Ed25519 key is encrypted via Windows DPAPI (CurrentUser scope) and is never exported, displayed, or silently replaced. Embed only the Base64 public key below into the Android and iOS driver applications." />
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock FontWeight="SemiBold" Text="Key ID" />
+                        <TextBox x:Name="KeyIdBox" IsReadOnly="True" FontFamily="Consolas" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock FontWeight="SemiBold" Text="Created (UTC) &amp; Storage Protection" />
+                        <TextBox x:Name="KeyMetaBox" IsReadOnly="True" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock FontWeight="SemiBold" Text="Public Key SHA-256 Fingerprint" />
+                <TextBox x:Name="FingerprintBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12" Margin="0,4,0,12" />
+
+                <TextBlock FontWeight="SemiBold" Text="Ed25519 Public Key (Base64 — Safe to Embed in Driver Apps)" />
+                <Grid Margin="0,4,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="PublicKeyBox" Grid.Column="0" IsReadOnly="True" FontFamily="Consolas" FontSize="12" />
+                    <Button Grid.Column="2" Content="Copy Public Key" Style="{StaticResource SecondaryButtonStyle}" Click="OnCopyPublicKeyClick" />
+                </Grid>
+
+                <Border Padding="14" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="5">
+                    <StackPanel>
+                        <TextBlock FontWeight="Bold" Foreground="#92400E" Text="Key-Loss Warning &amp; Recovery Planning" />
+                        <TextBlock Margin="0,5,0,0" Foreground="#78350F" FontSize="12" TextWrapping="Wrap" LineHeight="18"
+                                   Text="1. Never silently regenerate or replace this signing key: doing so breaks verification compatibility with deployed driver apps.&#x0a;2. Windows DPAPI binds the encrypted private key to this Windows user account and machine credential master key. Back up both your Windows User Credential/DPAPI profile (or Windows Certificate/Account recovery) and the local SQLite database file below.&#x0a;3. Private key bytes are decrypted transiently in memory only during signed token issuance and immediately zeroed." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Session Lock & Password Change -->
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Security Policy -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="Session Lock &amp; Signing Policy" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                    <TextBlock FontWeight="SemiBold" Text="Inactivity Auto-Lock Timeout (Minutes, 1–240)" />
+                    <TextBox x:Name="LockMinutesBox" Margin="0,4,0,12" />
+
+                    <CheckBox x:Name="ReauthSigningCheckbox"
+                              Content="Require administrator password re-entry before signing each token"
+                              Margin="0,4,0,14" />
+
+                    <TextBlock x:Name="PolicyStatusText" Margin="0,0,0,10" TextWrapping="Wrap" Visibility="Collapsed" />
+                    <Button Content="Save Security Policy" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Click="OnSavePolicyClick" />
+                </StackPanel>
+            </Border>
+
+            <!-- Change Password -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="Change Administrator Password" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                    <TextBlock FontWeight="SemiBold" Text="Current Password" />
+                    <PasswordBox x:Name="CurrentPasswordBox" Margin="0,4,0,10" />
+
+                    <TextBlock FontWeight="SemiBold" Text="New Password (min 12 chars, mixed case + digit)" />
+                    <PasswordBox x:Name="NewPasswordBox" Margin="0,4,0,10" />
+
+                    <TextBlock FontWeight="SemiBold" Text="Confirm New Password" />
+                    <PasswordBox x:Name="ConfirmNewPasswordBox" Margin="0,4,0,12" />
+
+                    <TextBlock x:Name="PasswordStatusText" Margin="0,0,0,10" TextWrapping="Wrap" Visibility="Collapsed" />
+                    <Button Content="Update Administrator Password" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Click="OnChangePasswordClick" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Local Database Protection & Backup -->
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Local Database Protection &amp; Verified Backup" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Margin="0,6,0,10" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
+                           Text="All authorization records, revocation entries, and protected key material remain strictly on this computer. An active lock is maintained while the app runs to prevent accidental file deletion." />
+                <TextBox x:Name="DbPathBox" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Export Verified SQLite Backup" Style="{StaticResource SecondaryButtonStyle}" Click="OnBackupClick" />
+                    <TextBlock x:Name="BackupStatusText" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{StaticResource SuccessGreenBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

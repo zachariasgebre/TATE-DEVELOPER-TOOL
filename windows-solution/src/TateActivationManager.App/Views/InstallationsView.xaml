@@ -1,0 +1,70 @@
+<UserControl x:Class="TateActivationManager.App.Views.InstallationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- Offline Revocation Reminder -->
+        <Border Padding="14" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Margin="0,0,0,16">
+            <TextBlock Foreground="#78350F" FontSize="12.5" TextWrapping="Wrap" LineHeight="18"
+                       Text="Offline Revocation Notice: Revoking an authorization stores a local revocation record and enforces it in future authorization or local verification exchanges. An offline driver phone cannot receive an instant remote revocation command without connectivity." />
+        </Border>
+
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <!-- Filter & Search Toolbar -->
+                <DockPanel Margin="0,0,0,14">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="SearchBox" Width="290" ToolTip="Search Installation ID, Token ID, or Platform" TextChanged="OnFilterChanged" Margin="0,0,10,0" />
+                        <ComboBox x:Name="StatusFilterCombo" Width="185" Padding="8,7" SelectedIndex="0" SelectionChanged="OnFilterChanged" Margin="0,0,10,0">
+                            <ComboBoxItem Content="All Statuses" />
+                            <ComboBoxItem Content="PendingConfirmation" />
+                            <ComboBoxItem Content="Confirmed" />
+                            <ComboBoxItem Content="Revoked" />
+                            <ComboBoxItem Content="Superseded" />
+                        </ComboBox>
+                        <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Click="OnRefreshClick" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Adjust Max Limit" Style="{StaticResource SecondaryButtonStyle}" Click="OnLimitsClick" Margin="0,0,8,0" />
+                        <Button Content="Issue New" Style="{StaticResource PrimaryButtonStyle}" Click="OnIssueNewClick" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Authorizations Table -->
+                <DataGrid x:Name="InstallationsGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#E2E8F0"
+                          Background="White"
+                          BorderBrush="#E2E8F0"
+                          BorderThickness="1"
+                          RowHeight="36"
+                          MaxHeight="420"
+                          SelectionChanged="OnSelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Installation ID" Binding="{Binding InstallationId}" Width="265" />
+                        <DataGridTextColumn Header="Platform" Binding="{Binding Platform}" Width="80" />
+                        <DataGridTextColumn Header="Issued (UTC)" Binding="{Binding IssuedAtDisplay}" Width="155" />
+                        <DataGridTextColumn Header="Token ID" Binding="{Binding TokenId}" Width="255" />
+                        <DataGridTextColumn Header="Expiry (UTC)" Binding="{Binding ExpiryDisplay}" Width="125" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Action Bar for Selected Row -->
+                <DockPanel Margin="0,14,0,0">
+                    <TextBlock x:Name="SelectionSummary" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" Text="Select an installation record to inspect or manage." />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="DetailsBtn" Content="View Details &amp; QR" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="OnViewDetailsClick" Margin="0,0,8,0" />
+                        <Button x:Name="ConfirmBtn" Content="Mark Confirmed (Offline)" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="OnConfirmOfflineClick" Margin="0,0,8,0" />
+                        <Button x:Name="ReissueBtn" Content="Reissue" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="OnReissueClick" Margin="0,0,8,0" />
+                        <Button x:Name="RevokeBtn" Content="Revoke Authorization" Style="{StaticResource DangerButtonStyle}" IsEnabled="False" Click="OnRevokeClick" />
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

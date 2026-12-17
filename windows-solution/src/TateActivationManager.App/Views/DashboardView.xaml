@@ -1,0 +1,97 @@
+<UserControl x:Class="TateActivationManager.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- Offline Boundary Clarification -->
+        <Border Padding="16" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock FontWeight="Bold" Foreground="#1E3A8A" Text="Offline Authorization Boundary — Issued vs. Confirmed Activations" />
+                <TextBlock Margin="0,4,0,0" Foreground="#1E40AF" FontSize="12.5" TextWrapping="Wrap" LineHeight="19"
+                           Text="This tool runs completely offline and never contacts driver devices. 'Pending Confirmation' reflects signed tokens issued locally whose entry on the driver's phone has not been manually confirmed in an offline verification exchange. Only 'Confirmed Offline' records represent verified field activations." />
+            </StackPanel>
+        </Border>
+
+        <!-- Primary Metrics Grid -->
+        <UniformGrid Columns="3" Margin="0,0,0,18">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,10">
+                <StackPanel>
+                    <TextBlock Text="Total Authorizations Issued" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    <TextBlock x:Name="TotalIssuedText" FontSize="28" FontWeight="Bold" Margin="0,6,0,2" />
+                    <TextBlock Text="All historical signed tokens (including revoked/superseded)" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="5,0,5,10">
+                <StackPanel>
+                    <TextBlock Text="Maximum Allowed Installations" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    <TextBlock x:Name="MaxAllowedText" FontSize="28" FontWeight="Bold" Margin="0,6,0,2" />
+                    <TextBlock Text="Local cap enforced before issuing new tokens" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="10,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="Remaining Authorization Capacity" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    <TextBlock x:Name="RemainingCapacityText" FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" Margin="0,6,0,2" />
+                    <TextBlock x:Name="CapacityFormulaText" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="Confirmed Activations (Offline)" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    <TextBlock x:Name="ConfirmedCountText" FontSize="28" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" Margin="0,6,0,2" />
+                    <TextBlock Text="Manually confirmed via offline verification exchange" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="5,0,5,0">
+                <StackPanel>
+                    <TextBlock Text="Pending / Unconfirmed Tokens" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    <TextBlock x:Name="PendingCountText" FontSize="28" FontWeight="Bold" Foreground="{StaticResource WarningAmberBrush}" Margin="0,6,0,2" />
+                    <TextBlock Text="Issued locally; driver device entry not yet confirmed" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="10,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Revoked Installations" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    <TextBlock x:Name="RevokedCountText" FontSize="28" FontWeight="Bold" Foreground="{StaticResource DangerRedBrush}" Margin="0,6,0,2" />
+                    <TextBlock Text="Recorded locally; enforced on future local exchanges" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Quick Actions & Recent Audit Activity -->
+        <Border Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="Recent Local Audit Trail" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Manage Installations" Style="{StaticResource SecondaryButtonStyle}" Click="OnManageClick" Margin="0,0,8,0" />
+                        <Button Content="Issue New Token" Style="{StaticResource PrimaryButtonStyle}" Click="OnIssueClick" />
+                    </StackPanel>
+                </DockPanel>
+
+                <DataGrid x:Name="AuditGrid"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#E2E8F0"
+                          Background="White"
+                          BorderBrush="#E2E8F0"
+                          BorderThickness="1"
+                          RowHeight="34"
+                          MaxHeight="300">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="UTC Timestamp" Binding="{Binding OccurredAtDisplay}" Width="175" />
+                        <DataGridTextColumn Header="Event" Binding="{Binding EventType}" Width="180" />
+                        <DataGridTextColumn Header="Admin" Binding="{Binding ActorUsername}" Width="115" />
+                        <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

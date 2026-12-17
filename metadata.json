@@ -1,0 +1,6 @@
+{
+  "name": "TATE Developer Activation Manager",
+  "description": "Offline Windows .NET 10 WPF developer activation manager with Ed25519 signing, Windows DPAPI protection, SQLite storage, and unit tests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

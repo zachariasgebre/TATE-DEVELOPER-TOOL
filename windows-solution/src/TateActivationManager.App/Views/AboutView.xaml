@@ -1,0 +1,23 @@
+<UserControl x:Class="TateActivationManager.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="TATE Developer Activation Manager" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="Version 1.0.0  ·  .NET 10 WPF  ·  Offline Cryptographic Authority" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,16" />
+
+                <TextBlock FontWeight="SemiBold" Text="Security &amp; Offline Verification Architecture" Margin="0,0,0,6" />
+                <TextBlock Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="20"
+                           Text="• Completely Offline: Zero cloud dependencies, telemetry, or outbound network connections.&#x0a;• Single Administrator Authority: Exactly one Argon2id-protected administrator account can initialize and operate this database.&#x0a;• Ed25519 Asymmetric Signing: Every activation token uses format TATE1.&lt;base64url_payload&gt;.&lt;base64url_ed25519_sig&gt; signed with an Ed25519 private key protected by Windows DPAPI.&#x0a;• Driver App Isolation: Embed only the 32-byte Ed25519 public key in the Android APK and iOS IPA. Never embed the private signing key in mobile builds." />
+
+                <TextBlock FontWeight="SemiBold" Text="Offline Revocation Reality" Margin="0,16,0,6" />
+                <TextBlock Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="20"
+                           Text="Because TATE driver phones and this developer workstation operate offline, revoking an authorization cannot push an instant remote kill command to an already-activated offline phone. Revocation records are stored locally in SQLite and enforced during subsequent authorization issuance, reissues, and offline verification exchanges." />
+
+                <TextBlock FontWeight="SemiBold" Text="Local Database File" Margin="0,16,0,4" />
+                <TextBox x:Name="DbLocationBox" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

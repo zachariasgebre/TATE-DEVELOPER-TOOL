@@ -1,0 +1,115 @@
+<UserControl x:Class="TateActivationManager.App.Views.GenerateActivationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="460" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Issuance Form -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Authorize Driver Installation" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock x:Name="CapacitySubtitle" Margin="0,4,0,16" Foreground="{StaticResource TextMutedBrush}" FontSize="12.5" />
+
+                <TextBlock FontWeight="SemiBold" Text="TATE Installation UUID" />
+                <Grid Margin="0,5,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="UuidBox" Grid.Column="0" FontFamily="Consolas" />
+                    <Button Grid.Column="2" Content="Generate Test UUID" Style="{StaticResource SecondaryButtonStyle}" Click="OnGenerateUuidClick" />
+                </Grid>
+
+                <TextBlock FontWeight="SemiBold" Text="Target Platform" />
+                <ComboBox x:Name="PlatformCombo" Margin="0,5,0,12" Padding="8,7" SelectedIndex="0">
+                    <ComboBoxItem Content="Android" />
+                    <ComboBoxItem Content="iOS" />
+                </ComboBox>
+
+                <CheckBox x:Name="UseExpiryCheckbox" Content="Configure Optional Expiry Date (UTC)" FontWeight="SemiBold" Margin="0,4,0,8"
+                          Checked="OnExpiryToggle" Unchecked="OnExpiryToggle" />
+                <DatePicker x:Name="ExpiryDatePicker" IsEnabled="False" Margin="0,0,0,12" />
+
+                <TextBlock FontWeight="SemiBold" Text="Internal Notes (Optional, Stored Locally Only)" />
+                <TextBox x:Name="NotesBox" Margin="0,5,0,12" Height="64" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" />
+
+                <StackPanel x:Name="ReauthPanel" Visibility="Collapsed" Margin="0,0,0,12">
+                    <TextBlock FontWeight="SemiBold" Text="Administrator Password (Required Before Signing)" />
+                    <PasswordBox x:Name="ReauthPasswordBox" Margin="0,5,0,0" />
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerRedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" />
+
+                <StackPanel x:Name="DuplicatePanel" Visibility="Collapsed" Margin="0,0,0,12">
+                    <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="5" Padding="12">
+                        <StackPanel>
+                            <TextBlock FontWeight="Bold" Foreground="#92400E" Text="Duplicate Installation Detected" />
+                            <TextBlock x:Name="DuplicateMessage" Margin="0,4,0,10" Foreground="#78350F" FontSize="12" TextWrapping="Wrap" />
+                            <Button Content="Explicitly Reissue Token (Supersede Prior)" Style="{StaticResource SecondaryButtonStyle}" Click="OnExplicitReissueClick" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Button Content="Sign &amp; Issue Activation Token" Style="{StaticResource PrimaryButtonStyle}" Click="OnIssueTokenClick" />
+            </StackPanel>
+        </Border>
+
+        <!-- Generated Token & QR Output -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <StackPanel>
+                <TextBlock Text="Signed Activation Output" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Margin="0,4,0,16" Foreground="{StaticResource TextMutedBrush}" FontSize="12.5" TextWrapping="Wrap"
+                           Text="Deliver the QR code or token text directly to the driver. The driver application verifies the Ed25519 signature offline using its embedded public key." />
+
+                <StackPanel x:Name="EmptyOutputPanel" Margin="0,40,0,40" HorizontalAlignment="Center">
+                    <TextBlock Text="No activation token generated yet." Foreground="{StaticResource TextMutedBrush}" FontSize="14" HorizontalAlignment="Center" />
+                    <TextBlock Text="Enter a TATE installation UUID and click Sign &amp; Issue Activation Token." Foreground="{StaticResource TextMutedBrush}" FontSize="12" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel x:Name="TokenOutputPanel" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Background="White">
+                            <Image x:Name="QrImage" Width="196" Height="196" Stretch="Uniform" />
+                        </Border>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock FontWeight="SemiBold" Text="Token ID" />
+                            <TextBox x:Name="OutputTokenId" IsReadOnly="True" FontFamily="Consolas" Margin="0,3,0,8" />
+
+                            <TextBlock FontWeight="SemiBold" Text="Installation UUID" />
+                            <TextBox x:Name="OutputInstId" IsReadOnly="True" FontFamily="Consolas" Margin="0,3,0,8" />
+
+                            <TextBlock FontWeight="SemiBold" Text="Platform &amp; Issue Date (UTC)" />
+                            <TextBox x:Name="OutputMeta" IsReadOnly="True" Margin="0,3,0,8" />
+
+                            <TextBlock FontWeight="SemiBold" Text="Expiry Date (UTC)" />
+                            <TextBox x:Name="OutputExpiry" IsReadOnly="True" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Margin="0,16,0,4" FontWeight="SemiBold" Text="Copyable Ed25519 Signed Token" />
+                    <TextBox x:Name="OutputTokenString" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5" Height="74" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="Copy Token Text" Style="{StaticResource PrimaryButtonStyle}" Click="OnCopyTokenClick" Margin="0,0,10,0" />
+                        <Button Content="Save QR Code PNG" Style="{StaticResource SecondaryButtonStyle}" Click="OnSaveQrClick" Margin="0,0,10,0" />
+                        <Button Content="View in Installations Table" Style="{StaticResource SecondaryButtonStyle}" Click="OnViewTableClick" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="CopyFeedbackText" Margin="0,8,0,0" Foreground="{StaticResource SuccessGreenBrush}" FontSize="12" Visibility="Collapsed" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
